@@ -21,7 +21,6 @@
   var sel = { p: '', lv: '' };
   var flags = { sync: 0, ref: 0, qrAt: 0 };
   var syncTimer = null, syncDelay = 3000, bootTimer = null;
-  var certUrl = '';
 
   // ======================================================================
   // ข้อมูลในเครื่อง
@@ -224,8 +223,9 @@
     form.id = id || '';
     if (mode !== 'claim') form.me = null;
     if (cfg && !cfg.reg && mode !== 'edit') {
-      var btns = store.list.length ? [{ t: 'กลับพาสปอร์ต', fn: function () { select(store.cur || store.list[0].id); } }] : [];
-      msg('⛔', 'ปิดลงทะเบียนแล้ว', 'ติดต่อจุดช่วยเหลือของงาน', btns);
+      var btns = [{ t: '🏅 ค้นหาเกียรติบัตร', cls: store.list.length ? 'ghost' : 'gold', fn: function () { location.href = 'cert.html'; } }];
+      if (store.list.length) btns.unshift({ t: 'กลับพาสปอร์ต', fn: function () { select(store.cur || store.list[0].id); } });
+      msg('⛔', 'ปิดลงทะเบียนแล้ว', 'เคยลงทะเบียนไว้ ค้นหาเกียรติบัตรด้วยชื่อ-นามสกุลได้ · เรื่องอื่นติดต่อจุดช่วยเหลือของงาน', btns);
       return;
     }
     $('regTitle').textContent = mode === 'edit' ? 'แก้ไขชื่อ' : mode === 'claim' ? 'ลงชื่อบัตร ' + OH.fmt(id) : 'ลงทะเบียนเข้าร่วมงาน';
@@ -666,20 +666,7 @@
   function draw(e) {
     $('certMsg').textContent = 'กำลังสร้างเกียรติบัตร…';
     OHCert.render(cfg, { p: e.p, f: e.f, l: e.l, sc: e.sc, lv: e.lv, id: e.id }).then(function (blob) {
-      if (certUrl) URL.revokeObjectURL(certUrl);
-      certUrl = URL.createObjectURL(blob);
-      var fname = 'เกียรติบัตร-' + (e.f || '') + '-' + (e.l || '') + '.jpg';
-      $('certImg').src = certUrl;
-      $('certDl').href = certUrl;
-      $('certDl').setAttribute('download', fname);
-      var file = null;
-      try { file = new File([blob], fname, { type: 'image/jpeg' }); } catch (x) { file = null; }
-      var canShare = false;
-      try { canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch (x) { canShare = false; }
-      $('certShare').hidden = !canShare;
-      $('certShare').onclick = function () {
-        navigator.share({ files: [file], title: 'เกียรติบัตร' }).catch(function () { /* ผู้ใช้ยกเลิก */ });
-      };
+      OHCert.show(blob, e);
       $('certWait').hidden = true;
       $('certDone').hidden = false;
     }, function (err) {

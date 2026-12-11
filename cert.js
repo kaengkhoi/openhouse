@@ -1,7 +1,8 @@
 /* เกียรติบัตรออนไลน์ — วาดบน canvas ในเครื่องผู้ใช้ (A4 แนวนอน 2339×1654 px ≈ 200 dpi) แล้วส่งออกเป็น JPEG (ไฟล์ ~0.5 MB แทน PNG ~3 MB · เร็วกว่าบนมือถือรุ่นเก่า)
  * แบบของระบบ: กรอบน้ำเงิน-ทอง + ตราโรงเรียน + ข้อความจากแท็บ "ตั้งค่า" ในชีต
  * แบบออกแบบเอง: ใส่ชื่อไฟล์ภาพพื้นหลัง (อยู่ใน web/img) ระบบพิมพ์แค่ชื่อและโรงเรียนทับตามตำแหน่ง % ที่ตั้งไว้
- * OHCert.render(cfg, {p, f, l, sc, id}) → Promise<Blob JPEG> */
+ * OHCert.render(cfg, {p, f, l, sc, id}) → Promise<Blob JPEG>
+ * OHCert.show(blob, p) → ใส่รูปและปุ่ม บันทึกรูป / แชร์ / พิมพ์ ในหน้า (id: certImg certDl certShare certPrint) — หน้าพาสปอร์ตและหน้าค้นหาใช้ร่วมกัน */
 window.OHCert = (function () {
   'use strict';
   var W = 2339, H = 1654;
@@ -245,5 +246,41 @@ window.OHCert = (function () {
     });
   }
 
-  return { render: render, W: W, H: H };
+  // ---------- ปุ่มของเกียรติบัตรที่วาดแล้ว ----------
+  var shownUrl = '';
+  function el(id) { return document.getElementById(id); }
+
+  function show(blob, p) {
+    if (shownUrl) URL.revokeObjectURL(shownUrl);
+    var url = shownUrl = URL.createObjectURL(blob);
+    var fname = 'เกียรติบัตร-' + (p.f || '') + '-' + (p.l || '') + '.jpg';
+    el('certImg').src = url;
+    el('certDl').href = url;
+    el('certDl').setAttribute('download', fname);
+    var file = null;
+    try { file = new File([blob], fname, { type: 'image/jpeg' }); } catch (x) { file = null; }
+    var canShare = false;
+    try { canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch (x) { canShare = false; }
+    el('certShare').hidden = !canShare;
+    el('certShare').onclick = function () {
+      navigator.share({ files: [file], title: 'เกียรติบัตร' }).catch(function () { /* ผู้ใช้ยกเลิก */ });
+    };
+    if (el('certPrint')) el('certPrint').onclick = function () { printImg(url); };
+  }
+
+  /** พิมพ์เฉพาะเกียรติบัตร 1 แผ่น A4 แนวนอน (style.css: #print .pcert) — ในหน้าต่างพิมพ์เลือก "บันทึกเป็น PDF" ได้ */
+  function printImg(url) {
+    var box = el('print');
+    if (!box) { box = document.createElement('div'); box.id = 'print'; document.body.appendChild(box); }
+    box.innerHTML = '<div class="pcert"><img alt="เกียรติบัตร"></div>';
+    var im = box.querySelector('img'), done = false;
+    function go() { if (done) return; done = true; setTimeout(function () { window.print(); }, 120); }
+    im.onload = go;
+    im.onerror = go;
+    im.src = url;
+    if (im.complete) go();
+    setTimeout(go, 2000);
+  }
+
+  return { render: render, show: show, print: printImg, W: W, H: H };
 })();

@@ -349,6 +349,17 @@
       '<p style="font-size:12pt;color:#555;margin-top:6mm">ไม่มีมือถือ / แบตหมด รับบัตร QR กระดาษได้ที่จุดช่วยเหลือ</p></div>');
   };
 
+  /** ป้ายค้นหาเกียรติบัตรภายหลัง (cert.html) — ติดทางออก หรือโพสต์ลิงก์/QR หลังจบงาน */
+  $('printCertPoster').onclick = function () {
+    var ev = (cfg && cfg.ev) || 'Open House', url = OH.base + 'cert.html';
+    doPrint('<div class="pp poster"><img class="lg" src="img/logo.png" alt=""><div class="h1">' + esc(ev) + '</div>' +
+      '<div class="h2">🏅 ค้นหา / พิมพ์เกียรติบัตรภายหลัง</div><div class="pq">' + OH.qrSvg(url, 'M') + '</div>' +
+      '<div class="u">' + esc(url) + '</div>' +
+      '<ol><li>สแกน QR หรือเปิดลิงก์ — มือถือหรือคอมพิวเตอร์ก็ได้</li><li>กรอกชื่อ-นามสกุลตามที่ลงทะเบียน</li>' +
+      '<li>บันทึกรูป หรือพิมพ์เกียรติบัตร (A4 แนวนอน)</li></ol>' +
+      '<p style="font-size:12pt;color:#555;margin-top:6mm">รับได้เมื่อทำแบบประเมิน + ผ่านฐานครบเกณฑ์</p></div>');
+  };
+
   function printStations(list) {
     if (!list.length) { OH.toast('ไม่มีฐานที่เปิดใช้', 'bad'); return; }
     var ev = (cfg && cfg.ev) || 'Open House';

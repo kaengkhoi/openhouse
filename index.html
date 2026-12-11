@@ -61,6 +61,7 @@
         <button class="btn ghost block" id="regCancel" type="button" hidden>ยกเลิก</button>
         <p class="pv" id="pvText"></p>
       </form>
+      <p class="hint center" style="margin-top:12px"><a href="cert.html">🏅 เคยลงทะเบียนแล้ว? ค้นหาเกียรติบัตรด้วยชื่อ</a></p>
     </div>
   </section>
 
@@ -125,11 +126,13 @@
       <div id="certWait"><div class="spin"></div><p class="muted" id="certMsg">กำลังสร้างเกียรติบัตร…</p></div>
       <div id="certDone" hidden>
         <img id="certImg" class="cert-img" alt="เกียรติบัตร">
-        <p class="hint" id="certHint">บันทึกรูป: กดปุ่มด้านล่าง หรือกดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"</p>
         <div class="btns c">
-          <a class="btn gold" id="certDl" download="certificate.png">⬇️ ดาวน์โหลด</a>
-          <button class="btn ghost" id="certShare" type="button" hidden>📤 แชร์ / บันทึก</button>
+          <a class="btn gold" id="certDl" download="certificate.jpg">⬇️ บันทึกรูป</a>
+          <button class="btn" id="certPrint" type="button">🖨 พิมพ์ / PDF</button>
+          <button class="btn ghost" id="certShare" type="button" hidden>📤 แชร์</button>
         </div>
+        <p class="hint">หรือกดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ" · พิมพ์ภายหลังจากเครื่องไหนก็ได้ที่
+          <a href="cert.html">หน้าค้นหาเกียรติบัตร</a> (ใช้ชื่อ-นามสกุล)</p>
       </div>
       <div class="err" id="certErr" hidden></div>
       <button class="btn ghost block" id="certBack" type="button">← กลับพาสปอร์ต</button>

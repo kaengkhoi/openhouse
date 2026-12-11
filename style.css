@@ -164,6 +164,15 @@ textarea { min-height: 90px; resize: vertical; }
 /* เกียรติบัตร */
 .cert-img { width: 100%; border-radius: 8px; box-shadow: 0 4px 18px rgba(0, 0, 0, .15); display: block; background: #fff; }
 
+/* หน้าค้นหาเกียรติบัตร (cert.html) */
+.mine { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+.rows .r.on { background: #f2f5fd; box-shadow: inset 3px 0 0 var(--navy); }
+.badge { flex: none; font-size: .78rem; font-weight: 700; border-radius: 999px; padding: 3px 10px; background: #eef2f7; color: var(--mut); white-space: nowrap; }
+.badge.ok { background: #fff3cd; color: #7a5600; }
+.badge.sv { background: var(--sky); color: var(--navy2); }
+.stat { list-style: none; padding: 0; margin: 10px auto 4px; display: inline-block; text-align: left; }
+.stat li { padding: 3px 0; }
+
 /* ---------- เครื่องประจำฐาน ---------- */
 .tot { line-height: 1.05; }
 .tot b { font-size: 1.6rem; display: block; }
@@ -262,6 +271,10 @@ table.t td.n { text-align: right; font-variant-numeric: tabular-nums; white-spac
 .pp { width: 210mm; height: 296.5mm; overflow: hidden; page-break-after: always; break-after: page; position: relative; background: #fff; color: #000;
   font-family: var(--font); }
 .pp:last-child { page-break-after: auto; break-after: auto; }
+/* เกียรติบัตร 1 แผ่น A4 แนวนอน (ปุ่มพิมพ์ในหน้าพาสปอร์ต/ค้นหาเกียรติบัตร) · เบราว์เซอร์ที่ไม่รู้จัก named page พิมพ์แนวตั้ง รูปย่อพอดีความกว้าง */
+@page cert { size: A4 landscape; margin: 0; }
+.pcert { page: cert; width: 100%; height: 209mm; padding: 5mm; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; }
+.pcert img { max-width: 100%; max-height: 100%; display: block; }
 /* บัตรกระดาษ 2 × 5 ใบ */
 .pp.cards { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, 1fr); }
 .pcard { border: .2mm dashed #aaa; padding: 4.5mm 5mm; display: flex; gap: 4mm; align-items: center; overflow: hidden; }
