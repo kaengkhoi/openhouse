@@ -126,6 +126,14 @@ textarea { min-height: 90px; resize: vertical; }
 .goal.lock { background: #f8fafc; box-shadow: none; border: 1.5px dashed #cbd5e1; }
 .goal.ready { background: linear-gradient(160deg, #fffbea, #fff); border: 1.5px solid #f2d27a; }
 .goal.done { background: linear-gradient(160deg, #f0fdf4, #fff); border: 1.5px solid #bbf7d0; }
+.goal .steps { list-style: none; padding: 0; margin: 10px auto 12px; max-width: 360px; text-align: left; }
+.goal .steps li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-top: 6px; border-radius: 12px; background: #fff; border: 1px solid #e2e8f0; }
+.goal .steps i { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: .85rem; background: #e8edf7; color: var(--navy2); }
+.goal .steps span { flex: 1; min-width: 0; }
+.goal .steps small { flex: none; color: var(--mut); font-size: .82rem; }
+.goal .steps li.ok { background: #f3fdf6; border-color: #bbf7d0; }
+.goal .steps li.ok i { background: var(--ok); color: #fff; }
+.goal .steps li.ok small { color: var(--ok); font-weight: 700; }
 .tips ul { margin: 6px 0 0; padding-left: 20px; font-size: .9rem; color: #334155; }
 
 /* QR เต็มจอ */

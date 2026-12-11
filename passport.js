@@ -430,8 +430,8 @@
     mark.hidden = !(need < total);
     if (need < total) mark.style.left = 'calc(' + (need / total * 100) + '% - 1.5px)';
     $('progNote').textContent = need < total
-      ? 'ผ่านอย่างน้อย ' + need + ' ฐาน (เส้นสีทอง) ทำแบบประเมินแล้วรับเกียรติบัตรได้'
-      : 'ผ่านครบทุกฐาน ทำแบบประเมินแล้วรับเกียรติบัตรได้';
+      ? 'เส้นสีทอง = ผ่าน ' + need + ' ฐาน ครบเกณฑ์รับเกียรติบัตร'
+      : 'ผ่านครบทุกฐาน = ครบเกณฑ์รับเกียรติบัตร';
 
     $('stamps').innerHTML = cfg.st.map(function (s, i) {
       var t = stMap[s.c];
@@ -449,27 +449,31 @@
     renderPeople();
   }
 
+  /** การ์ดเกียรติบัตร: 2 เงื่อนไข — (1) ทำแบบประเมิน ทำได้ตั้งแต่ลงทะเบียน (2) ผ่านครบเกณฑ์ → ครบทั้งคู่ = รับเกียรติบัตร */
   function renderGoal(e, pass) {
-    var g = $('goal'), me = e.me || {}, need = cfg.need, cls, html;
-    if (me.sv && cfg.cert) {
-      cls = 'done';
-      html = '<div class="gi">🏅</div><h3>ทำแบบประเมินเรียบร้อย</h3><p class="muted sm">รับเกียรติบัตรได้ทุกเมื่อ</p>' +
-        '<button class="btn gold block big" type="button" data-act="cert">🏅 รับเกียรติบัตร</button>';
-    } else if (pass < need) {
+    var g = $('goal'), me = e.me || {}, need = cfg.need, total = cfg.st.length;
+    var sv = !!me.sv, ok = pass >= need, cls, html;
+    var steps = '<ol class="steps">' +
+      '<li' + (sv ? ' class="ok"' : '') + '><i>' + (sv ? '✓' : '1') + '</i><span>ทำแบบประเมิน</span><small>' + (sv ? 'ทำแล้ว' : 'ทำได้เลย') + '</small></li>' +
+      '<li' + (ok ? ' class="ok"' : '') + '><i>' + (ok ? '✓' : '2') + '</i><span>' + (need < total ? 'ผ่านอย่างน้อย ' + need + ' ฐาน' : 'ผ่านครบทุกฐาน') +
+      '</span><small>' + Math.min(pass, need) + '/' + need + '</small></li></ol>';
+    var head = '<h3>🏅 เกียรติบัตรออนไลน์</h3><p class="muted sm">ทำให้ครบ 2 ข้อ แล้วรับเกียรติบัตรได้ทันที</p>';
+    if (!cfg.cert) {
       cls = 'lock';
-      html = '<div class="gi">🔒</div><h3>เกียรติบัตรออนไลน์</h3><p class="muted sm">ผ่านอีก <b>' + (need - pass) +
-        '</b> ฐาน แล้วทำแบบประเมินสั้น ๆ เพื่อรับเกียรติบัตร</p>';
-    } else if (!cfg.cert) {
-      cls = 'ready';
-      html = '<div class="gi">✅</div><h3>ครบเกณฑ์แล้ว!</h3><p class="muted sm">' +
-        (me.sv ? 'ทำแบบประเมินแล้ว — ' : '') + 'ตอนนี้ยังไม่เปิดรับแบบประเมิน/เกียรติบัตร กลับมาเปิดลิงก์นี้อีกครั้งภายหลัง</p>';
+      html = head + steps + '<p class="muted sm">ตอนนี้ยังไม่เปิดรับแบบประเมิน/เกียรติบัตร กลับมาเปิดลิงก์นี้อีกครั้งภายหลัง</p>';
+    } else if (sv && ok) {
+      cls = 'done';
+      html = '<div class="gi">🏅</div><h3>พร้อมรับเกียรติบัตรแล้ว!</h3><p class="muted sm">ทำแบบประเมินและผ่านครบเกณฑ์แล้ว รับได้ทุกเมื่อ</p>' +
+        '<button class="btn gold block big" type="button" data-act="cert">🏅 รับเกียรติบัตร</button>';
+    } else if (sv) {
+      cls = 'lock';
+      html = head + steps + '<p class="muted sm">ผ่านอีก <b>' + (need - pass) + '</b> ฐาน รับเกียรติบัตรได้ทันที</p>';
     } else if (e.tok && !e.sync) {
       cls = 'ready';
-      html = '<div class="gi">⏳</div><h3>ครบเกณฑ์แล้ว!</h3><p class="muted sm">รอส่งข้อมูลลงทะเบียนให้เสร็จก่อน แล้วทำแบบประเมินได้เลย</p>';
+      html = head + steps + '<p class="muted sm">⏳ รอส่งข้อมูลลงทะเบียนให้เสร็จก่อน แล้วทำแบบประเมินได้เลย</p>';
     } else {
       cls = 'ready';
-      html = '<div class="gi">🎉</div><h3>ครบเกณฑ์แล้ว!</h3><p class="muted sm">ทำแบบประเมินสั้น ๆ ก่อน แล้วรับเกียรติบัตรออนไลน์ได้ทันที</p>' +
-        '<button class="btn gold block big" type="button" data-act="survey">📝 ทำแบบประเมิน</button>';
+      html = head + steps + '<button class="btn gold block big" type="button" data-act="survey">📝 ทำแบบประเมิน</button>';
     }
     g.className = 'card goal ' + cls;
     g.innerHTML = html;
@@ -529,7 +533,7 @@
     if (!old || !me || !cfg) return;
     var names = cfg.st.filter(function (s) { return fresh[s.c]; }).map(function (s) { return s.n; });
     if (!names.length) return;
-    if ((old.pass || 0) < cfg.need && me.pass >= cfg.need && cfg.cert) OH.toast('🎉 ครบเกณฑ์แล้ว! ทำแบบประเมินเพื่อรับเกียรติบัตร', 'gold', 5000);
+    if ((old.pass || 0) < cfg.need && me.pass >= cfg.need && cfg.cert) OH.toast(me.sv ? '🎉 ครบเกณฑ์แล้ว! รับเกียรติบัตรได้เลย' : '🎉 ครบเกณฑ์แล้ว! ทำแบบประเมินเพื่อรับเกียรติบัตร', 'gold', 5000);
     else OH.toast('✅ ผ่าน ' + names.join(', ') + ' แล้ว', 'ok', 3500);
   }
 
@@ -569,9 +573,15 @@
     }).join('') || '<p class="muted">ยังไม่มีคำถาม — กดส่งได้เลย</p>';
     $('svErr').hidden = true;
     $('svSend').disabled = false;
-    $('svSend').textContent = 'ส่งแบบประเมิน รับเกียรติบัตร';
+    $('svSend').textContent = svLabel();
     show('vSurvey');
     pushState('survey');
+  }
+
+  /** ยังไม่ครบเกณฑ์ = ส่งแบบประเมินอย่างเดียว · ครบแล้ว = ส่งแล้วไปหน้าเกียรติบัตรต่อเลย */
+  function svLabel() {
+    var e = cur();
+    return e && cfg && passOf(e) >= cfg.need ? 'ส่งแบบประเมิน รับเกียรติบัตร' : 'ส่งแบบประเมิน';
   }
 
   function collect() {
@@ -610,19 +620,21 @@
     $('svSend').innerHTML = '<span class="spin sm"></span> กำลังส่ง…';
     OH.api({ a: 'survey', id: e.id, ans: r.ans }).then(function (res) {
       $('svSend').disabled = false;
-      $('svSend').textContent = 'ส่งแบบประเมิน รับเกียรติบัตร';
+      $('svSend').textContent = svLabel();
       if (res.ok) {
         setMe(e, res.me);
         save();
         try { localStorage.removeItem(DRAFT + e.id); } catch (x) { /* ignore */ }
-        openCert(true);
+        if (passOf(e) >= cfg.need) { openCert(true); return; }
+        goBack();
+        OH.toast('📝 ส่งแบบประเมินแล้ว ขอบคุณ! ผ่านอีก ' + (cfg.need - passOf(e)) + ' ฐาน รับเกียรติบัตรได้ทันที', 'ok', 6000);
         return;
       }
       if (res.me) { setMe(e, res.me); save(); }
       svErr(res.msg || 'ส่งไม่สำเร็จ');
     }, function () {
       $('svSend').disabled = false;
-      $('svSend').textContent = 'ส่งแบบประเมิน รับเกียรติบัตร';
+      $('svSend').textContent = svLabel();
       svErr('ส่งไม่สำเร็จ — ตรวจอินเทอร์เน็ตแล้วกดส่งอีกครั้ง (คำตอบยังอยู่ครบ)');
     });
   }
