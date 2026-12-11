@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<meta name="robots" content="noindex">
+<title>เครื่องประจำฐาน · Open House</title>
+<link rel="icon" href="img/logo-s.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hd">
+  <img src="img/logo-s.png" alt="" class="hd-logo">
+  <div class="hd-t">
+    <div class="hd-ev" id="stName">เครื่องประจำฐาน</div>
+    <div class="hd-sub" id="stLoc">Open House โรงเรียนแก่งคอย</div>
+  </div>
+  <div class="hd-r tot" id="totBox" hidden><b id="stTot">–</b><small>คนผ่านฐานนี้</small></div>
+</header>
+
+<main class="wrap">
+  <section id="setupCard" class="card" hidden>
+    <h2>📷 ตั้งเครื่องประจำฐาน</h2>
+    <p class="muted sm">สแกน <b>"QR ตั้งเครื่อง"</b> ของฐานที่ได้รับจากผู้ดูแลระบบ — ใช้กล้องด้านล่างนี้ หรือกล้องมือถือก็ได้</p>
+    <div class="err" id="setupErr" hidden></div>
+  </section>
+
+  <div class="cam" id="cam">
+    <video id="video" playsinline muted></video>
+    <div class="cam-frame"></div>
+    <div class="flash" id="flash"></div>
+    <div class="cam-start" id="camStart">
+      <div>
+        <button class="btn primary big" id="camBtn" type="button">▶ เริ่มสแกน</button>
+        <p class="sm" id="camHint" style="opacity:.85;margin-top:12px">กดแล้วอนุญาตให้ใช้กล้อง</p>
+      </div>
+    </div>
+    <div class="cam-msg" id="camMsg" hidden></div>
+    <button class="cam-sw" id="camSwitch" type="button" title="สลับกล้องหน้า/หลัง" hidden>🔄</button>
+  </div>
+
+  <div class="result" id="result" hidden>
+    <div class="ri" id="rIco"></div>
+    <div class="rt"><b id="rTitle"></b><span id="rSub"></span></div>
+    <button class="btn sm" id="undoBtn" type="button" hidden>ยกเลิก</button>
+  </div>
+
+  <div class="qbar" id="qbar"><span class="dot"></span><span id="qText">พร้อมสแกน</span></div>
+
+  <div class="card">
+    <form id="manForm" class="man" autocomplete="off">
+      <input id="manCode" placeholder="QR สแกนไม่ติด? พิมพ์รหัสใต้ QR" maxlength="13" autocapitalize="characters" spellcheck="false">
+      <button class="btn primary" type="submit">บันทึก</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="hist-h"><b>ประวัติการสแกนในเครื่องนี้</b><span class="muted sm" id="histCount"></span></div>
+    <div id="hist" class="hist"><p class="muted sm">ยังไม่มีการสแกน</p></div>
+  </div>
+
+  <div class="card tips">
+    <b>💡 วิธีใช้</b>
+    <ul>
+      <li>ผู้ร่วมงานทำกิจกรรมเสร็จ → สแกน QR ในมือถือ/บัตรของเขา = ผ่านฐานทันที (เสียงติ๊ด + สีเขียว)</li>
+      <li>สแกนผิดคน กด <b>ยกเลิก</b> ภายใน 5 วินาที</li>
+      <li>เน็ตหลุดสแกนต่อได้ ระบบเก็บไว้ในเครื่องแล้วส่งเองเมื่อเน็ตกลับมา — อย่าล้างข้อมูลเบราว์เซอร์</li>
+    </ul>
+    <div class="btns">
+      <button class="btn ghost sm" id="resetBtn" type="button">เปลี่ยนฐาน / ตั้งเครื่องใหม่</button>
+    </div>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="scanner.js"></script>
+<script src="staff.js"></script>
+</body>
+</html>

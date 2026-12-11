@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<meta name="robots" content="noindex">
+<title>หลังบ้าน · Open House</title>
+<link rel="icon" href="img/logo-s.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="wide">
+<header class="hd">
+  <img src="img/logo-s.png" alt="" class="hd-logo">
+  <div class="hd-t">
+    <div class="hd-ev" id="evName">Open House</div>
+    <div class="hd-sub">หลังบ้าน · พาสปอร์ตสะสมฐาน</div>
+  </div>
+  <div class="hd-r"><button class="btn sm ghost" id="logoutBtn" type="button" style="color:#fff;border-color:rgba(255,255,255,.35)" hidden>ออกจากระบบ</button></div>
+</header>
+
+<main class="wrap">
+  <section id="vLogin" class="card" style="max-width:420px;margin:30px auto">
+    <h2>🔐 เข้าสู่หลังบ้าน</h2>
+    <form id="loginForm" autocomplete="off">
+      <label class="lb" for="pin">รหัส PIN</label>
+      <input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off">
+      <div class="err" id="loginErr" hidden></div>
+      <button class="btn primary block" id="loginBtn" type="submit">เข้าสู่ระบบ</button>
+    </form>
+    <p class="hint">PIN อยู่ที่เมนูในชีต 🎫 Open House → 🔑 ตั้งรหัส PIN หลังบ้าน</p>
+  </section>
+
+  <section id="vMain" hidden>
+    <nav class="tabs" id="tabs">
+      <button type="button" data-tab="dash" class="on">📊 ภาพรวม</button>
+      <button type="button" data-tab="find">🔎 ค้นหา / แก้ไข</button>
+      <button type="button" data-tab="st">📍 ฐาน + QR ตั้งเครื่อง</button>
+      <button type="button" data-tab="cards">🎫 บัตร QR กระดาษ</button>
+    </nav>
+
+    <!-- ภาพรวม -->
+    <div id="tDash">
+      <div class="muted sm" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span id="dashTime">กำลังโหลด…</span>
+        <span><a id="sheetLink" href="#" target="_blank" rel="noopener" hidden>เปิดชีต ↗</a> &nbsp;
+        <button class="btn sm ghost" id="dashRefresh" type="button">↻ อัปเดต</button></span>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="card" id="readyCard" hidden><h3>📝 สิ่งที่ยังต้องเตรียม</h3><ul class="ready" id="ready"></ul></div>
+      <div class="grid2">
+        <div class="card"><h3>ผ่านแต่ละฐาน</h3><div id="stBars"></div></div>
+        <div class="card"><h3>ตามช่วงเวลา</h3><div id="hrBars"></div></div>
+        <div class="card"><h3>ระดับชั้น</h3><div id="lvBars"></div></div>
+        <div class="card"><h3>โรงเรียน <small class="muted" id="schCount"></small></h3><div id="schBars"></div></div>
+      </div>
+      <div class="card" style="margin-top:12px"><h3>ผลแบบประเมิน <small class="muted" id="svCount"></small></h3><div id="svBox"></div></div>
+    </div>
+
+    <!-- ค้นหา / แก้ไข -->
+    <div id="tFind" hidden>
+      <div class="card">
+        <form id="findForm" class="man">
+          <input id="findQ" placeholder="ชื่อ นามสกุล โรงเรียน หรือรหัสใต้ QR" autocomplete="off">
+          <button class="btn primary" type="submit">ค้นหา</button>
+          <button class="btn" type="button" id="findScan">📷 สแกน</button>
+        </form>
+        <div id="findRes" class="rows" style="margin-top:8px"></div>
+      </div>
+      <div class="card" id="person" hidden></div>
+    </div>
+
+    <!-- ฐาน -->
+    <div id="tSt" hidden>
+      <div class="card">
+        <div class="btns" style="margin-top:0">
+          <button class="btn primary" id="printSt" type="button">🖨 พิมพ์ QR ตั้งเครื่องทุกฐาน</button>
+          <button class="btn" id="printPoster" type="button">🖨 พิมพ์ป้าย QR ลงทะเบียน (ติดทางเข้า)</button>
+          <button class="btn ghost" id="stReload" type="button">↻ โหลดใหม่</button>
+        </div>
+        <p class="hint">แก้ชื่อฐาน/สถานที่/เปิดใช้ ที่แท็บ "ฐาน" ในชีต แล้วกดโหลดใหม่ · QR ตั้งเครื่องคือรหัสลับของฐาน อย่าติดให้ผู้ร่วมงานเห็น</p>
+        <div class="stlist" id="stList"></div>
+      </div>
+    </div>
+
+    <!-- บัตรกระดาษ -->
+    <div id="tCards" hidden>
+      <div class="card">
+        <h3>สร้างบัตร QR กระดาษสำรอง</h3>
+        <p class="muted sm">สำหรับคนไม่มีมือถือ/แบตหมด · พิมพ์ A4 ได้ 10 ใบต่อแผ่น · ครูประจำฐานสแกนบัตรได้เหมือน QR ในมือถือ ·
+          ชื่อใส่ภายหลังได้ (สแกนบัตรด้วยมือถือแล้วกรอกเอง หรือจุดช่วยเหลือกรอกให้ที่แท็บค้นหา)</p>
+        <form id="cardForm" class="man" style="max-width:420px">
+          <input id="cardN" type="number" min="1" max="500" value="100" inputmode="numeric">
+          <button class="btn primary" type="submit">สร้างและพิมพ์</button>
+        </form>
+      </div>
+      <div class="card"><h3>ชุดบัตรที่สร้างแล้ว</h3><div id="batchList"><p class="muted sm">กำลังโหลด…</p></div></div>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="scanOv" hidden>
+  <div class="card">
+    <div class="cam" style="margin-bottom:10px">
+      <video id="video" playsinline muted></video>
+      <div class="cam-frame"></div>
+      <div class="cam-msg" id="camMsg" hidden></div>
+    </div>
+    <button class="btn block" id="scanClose" type="button">ปิด</button>
+  </div>
+</div>
+
+<div id="print"></div>
+
+<script src="config.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="common.js"></script>
+<script src="scanner.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

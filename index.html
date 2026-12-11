@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="robots" content="noindex">
+<title>Open House Passport · โรงเรียนแก่งคอย</title>
+<link rel="icon" href="img/logo-s.png">
+<link rel="apple-touch-icon" href="img/logo-s.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hd">
+  <img src="img/logo-s.png" alt="" class="hd-logo">
+  <div class="hd-t">
+    <div class="hd-ev" id="evName">Open House</div>
+    <div class="hd-sub">โรงเรียนแก่งคอย · พาสปอร์ตสะสมฐาน</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="people" class="people" hidden></div>
+
+  <section id="vLoad" class="card center">
+    <div class="spin"></div>
+    <p id="loadMsg" class="muted">กำลังโหลด…</p>
+  </section>
+
+  <section id="vMsg" class="card center" hidden>
+    <div class="big-ico" id="msgIco">⚠️</div>
+    <h2 id="msgTitle"></h2>
+    <p id="msgText" class="muted"></p>
+    <div id="msgBtns" class="btns c"></div>
+  </section>
+
+  <section id="vReg" hidden>
+    <div class="card">
+      <h2 id="regTitle">ลงทะเบียนเข้าร่วมงาน</h2>
+      <p class="muted sm" id="regSub">กรอกครั้งเดียว ได้พาสปอร์ตสะสมฐานทันที</p>
+      <form id="regForm" novalidate autocomplete="on">
+        <label class="lb">คำนำหน้า</label>
+        <div class="chips" id="fPre"></div>
+        <div class="row2">
+          <div><label class="lb" for="fFirst">ชื่อ</label><input id="fFirst" maxlength="50" autocomplete="given-name"></div>
+          <div><label class="lb" for="fLast">นามสกุล</label><input id="fLast" maxlength="60" autocomplete="family-name"></div>
+        </div>
+        <label class="lb" for="fSchool">โรงเรียน</label>
+        <input id="fSchool" list="schoolList" maxlength="120" placeholder="ชื่อโรงเรียน" autocomplete="off">
+        <datalist id="schoolList"></datalist>
+        <div class="hint">ผู้ปกครอง / บุคคลทั่วไป ใส่โรงเรียนของบุตรหลาน หรือหน่วยงาน</div>
+        <div id="levelBox">
+          <label class="lb">ระดับชั้น</label>
+          <div class="chips" id="fLevel"></div>
+        </div>
+        <div class="err" id="regErr" hidden></div>
+        <button class="btn primary block big" id="regBtn" type="submit">ลงทะเบียน รับพาสปอร์ต</button>
+        <button class="btn ghost block" id="regCancel" type="button" hidden>ยกเลิก</button>
+        <p class="pv" id="pvText"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="vPass" hidden>
+    <div class="card pass-head">
+      <div class="who">
+        <div class="nm" id="pName"></div>
+        <div class="sc" id="pSchool"></div>
+      </div>
+      <span class="tag" id="pTag" hidden></span>
+    </div>
+
+    <div class="card qr-card">
+      <div class="qr" id="qrBox" role="button" aria-label="ขยาย QR"></div>
+      <div class="code" id="qrCode"></div>
+      <div class="sync" id="syncNote" hidden></div>
+      <div class="hint">แตะ QR เพื่อขยาย · ทำกิจกรรมเสร็จแล้วให้ครูประจำฐานสแกน</div>
+    </div>
+
+    <div class="card">
+      <div class="prog-top">
+        <b id="progText"></b>
+        <button class="btn sm ghost" id="refreshBtn" type="button">↻ อัปเดต</button>
+      </div>
+      <div class="bar" id="progBarBox"><i id="progBar"></i><s id="progMark" hidden></s></div>
+      <div class="muted sm" id="progNote"></div>
+      <div class="stamps" id="stamps"></div>
+      <div class="muted sm right" id="lastUpd" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card goal" id="goal"></div>
+
+    <div class="card tips">
+      <b>💡 เคล็ดลับ</b>
+      <ul>
+        <li>แคปหน้าจอ QR เก็บไว้ เผื่อเน็ตหลุด — ครูสแกนจากรูปได้</li>
+        <li>ปิดหน้านี้แล้วเปิดลิงก์เดิมได้ทุกเมื่อ ข้อมูลอยู่ในเครื่องนี้</li>
+      </ul>
+      <div class="btns">
+        <button class="btn ghost sm" id="editBtn" type="button">✏️ แก้ชื่อ</button>
+        <button class="btn ghost sm" id="addBtn" type="button">➕ ลงทะเบียนอีกคน</button>
+        <button class="btn ghost sm" id="copyBtn" type="button">🔗 คัดลอกลิงก์พาสปอร์ต</button>
+        <button class="btn ghost sm" id="forgetBtn" type="button" hidden>🗑 เอาออกจากเครื่องนี้</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="vSurvey" hidden>
+    <div class="card">
+      <h2>📝 แบบประเมินกิจกรรม</h2>
+      <p class="muted sm">ตอบให้ครบแล้วกดส่ง เพื่อรับเกียรติบัตรออนไลน์</p>
+      <div id="qList"></div>
+      <div class="err" id="svErr" hidden></div>
+      <button class="btn gold block big" id="svSend" type="button">ส่งแบบประเมิน รับเกียรติบัตร</button>
+      <button class="btn ghost block" id="svBack" type="button">← กลับพาสปอร์ต</button>
+    </div>
+  </section>
+
+  <section id="vCert" hidden>
+    <div class="card center">
+      <h2>🏅 เกียรติบัตร</h2>
+      <div id="certWait"><div class="spin"></div><p class="muted" id="certMsg">กำลังสร้างเกียรติบัตร…</p></div>
+      <div id="certDone" hidden>
+        <img id="certImg" class="cert-img" alt="เกียรติบัตร">
+        <p class="hint" id="certHint">บันทึกรูป: กดปุ่มด้านล่าง หรือกดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"</p>
+        <div class="btns c">
+          <a class="btn gold" id="certDl" download="certificate.png">⬇️ ดาวน์โหลด</a>
+          <button class="btn ghost" id="certShare" type="button" hidden>📤 แชร์ / บันทึก</button>
+        </div>
+      </div>
+      <div class="err" id="certErr" hidden></div>
+      <button class="btn ghost block" id="certBack" type="button">← กลับพาสปอร์ต</button>
+    </div>
+  </section>
+</main>
+
+<div id="qrFull" class="qrfull" hidden>
+  <div class="qr" id="qrBig"></div>
+  <div class="code" id="qrBigCode"></div>
+  <div class="nm" id="qrBigName"></div>
+  <div class="hint">เพิ่มความสว่างหน้าจอ แล้วยื่นให้ครูสแกน · แตะเพื่อปิด</div>
+</div>
+
+<script src="config.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="common.js"></script>
+<script src="cert.js"></script>
+<script src="passport.js"></script>
+</body>
+</html>
