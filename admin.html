@@ -40,6 +40,7 @@
       <button type="button" data-tab="find">🔎 ค้นหา / แก้ไข</button>
       <button type="button" data-tab="st">📍 ฐาน + QR ตั้งเครื่อง</button>
       <button type="button" data-tab="cards">🎫 บัตร QR กระดาษ</button>
+      <button type="button" data-tab="cert">🏅 เกียรติบัตร</button>
     </nav>
 
     <!-- ภาพรวม -->
@@ -100,6 +101,32 @@
       </div>
       <div class="card"><h3>ชุดบัตรที่สร้างแล้ว</h3><div id="batchList"><p class="muted sm">กำลังโหลด…</p></div></div>
     </div>
+
+    <!-- เกียรติบัตร: ตัวอย่างจากค่าตั้งจริง -->
+    <div id="tCert" hidden>
+      <div class="card">
+        <h3>ตัวอย่างเกียรติบัตร</h3>
+        <p class="muted sm">ใส่ชื่อทดลองดูว่าชื่อสั้น/ยาวพอดีกรอบไหม · แก้ไฟล์ภาพ/กรอบชื่อที่แท็บ "ตั้งค่า" ในชีต แล้วกด โหลดค่าตั้งล่าสุด</p>
+        <form id="cpForm" class="man">
+          <input id="cpName" placeholder="ชื่อ-นามสกุลทดลอง" autocomplete="off" value="เด็กหญิงปุณณ์ญาดา ฐิติพงศ์ไพบูลย์ศักดิ์">
+          <button class="btn primary" type="submit">ดูตัวอย่าง</button>
+        </form>
+        <div class="btns" id="cpChips">
+          <button class="btn sm ghost" type="button" data-cp="นายก้อง ดี">ชื่อสั้น</button>
+          <button class="btn sm ghost" type="button" data-cp="เด็กชายน้ำใส ทองแท้">ชื่อทั่วไป</button>
+          <button class="btn sm ghost" type="button" data-cp="เด็กหญิงปุณณ์ญาดา ฐิติพงศ์ไพบูลย์ศักดิ์">ชื่อยาว</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="cpGuide" checked><span class="m">แสดงกรอบชื่อ <small>(เส้นประแดง — เกียรติบัตรจริงไม่มี)</small></span></label>
+        <div id="cpWait" class="center" hidden><div class="spin"></div></div>
+        <img id="cpImg" class="cert-img" alt="ตัวอย่างเกียรติบัตร" hidden>
+        <div class="err" id="cpErr" hidden></div>
+        <ul class="ready" id="cpInfo"></ul>
+        <div class="btns">
+          <button class="btn" id="cpPrint" type="button">🖨 ลองพิมพ์ / PDF</button>
+          <button class="btn ghost" id="cpReload" type="button">↻ โหลดค่าตั้งล่าสุด</button>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -120,6 +147,7 @@
 <script src="vendor/qrcode.js"></script>
 <script src="common.js"></script>
 <script src="scanner.js"></script>
+<script src="cert.js"></script>
 <script src="admin.js"></script>
 <footer class="site-credit" style="background:#f5f5f7;border-top:1px solid #d2d2d7;margin-top:28px;padding:20px 22px;font-family:'Sarabun','Tahoma',sans-serif">
   <div style="max-width:980px;margin:0 auto;color:#6e6e73">

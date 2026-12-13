@@ -1,4 +1,4 @@
-/* หลังบ้าน (PIN) — ภาพรวม · ค้นหา/แก้ไข (จุดช่วยเหลือ) · QR ตั้งเครื่องประจำฐาน + ป้ายทางเข้า · บัตร QR กระดาษ */
+/* หลังบ้าน (PIN) — ภาพรวม · ค้นหา/แก้ไข (จุดช่วยเหลือ) · QR ตั้งเครื่องประจำฐาน + ป้ายทางเข้า · บัตร QR กระดาษ · ตัวอย่างเกียรติบัตร */
 (function () {
   'use strict';
   var $ = OH.$, esc = OH.esc;
@@ -74,7 +74,7 @@
   // ======================================================================
   // แท็บ
   // ======================================================================
-  var TABS = { dash: 'tDash', find: 'tFind', st: 'tSt', cards: 'tCards' };
+  var TABS = { dash: 'tDash', find: 'tFind', st: 'tSt', cards: 'tCards', cert: 'tCert' };
   function setTab(t) {
     tab = t;
     Object.keys(TABS).forEach(function (k) { $(TABS[k]).hidden = k !== t; });
@@ -83,6 +83,7 @@
     else clearTimeout(dashTimer);
     if (t === 'st') loadStations();
     if (t === 'cards') loadBatches();
+    if (t === 'cert') certPreview(false);
     if (t === 'find') setTimeout(function () { $('findQ').focus(); }, 50);
   }
   $('tabs').addEventListener('click', function (ev) {
@@ -443,4 +444,91 @@
     if (document.visibilityState === 'visible' && tab === 'dash' && token) loadDash(false);
   });
   if (token) enter();
+
+  // ======================================================================
+  // เกียรติบัตร — วาดตัวอย่างจากค่าตั้งจริงด้วยชื่อทดลอง (ตรวจแบบก่อนงาน / หลังเปลี่ยนภาพ)
+  // ======================================================================
+  var cpSeq = 0, cpUrl = '', SAMPLE_ID = 'XXXXXXXXX';
+
+  function loadCfg(fresh) {
+    if (cfg && !fresh) return Promise.resolve(cfg);
+    return OH.api({ a: 'boot' }).then(function (res) {
+      if (res.ok && res.cfg) {
+        cfg = res.cfg;
+        $('evName').textContent = cfg.ev;
+      }
+      if (!cfg) throw new Error((res && res.msg) || 'โหลดค่าตั้งไม่ได้');
+      return cfg;
+    });
+  }
+
+  function sample() { return { f: $('cpName').value.trim() || 'เด็กชายน้ำใส ทองแท้', l: '', id: SAMPLE_ID }; }
+
+  /** รายการตรวจแบบ: ไฟล์ภาพ ความละเอียด สัดส่วน A4 และกรอบชื่อ */
+  function certInfo(ce) {
+    var box = $('cpInfo');
+    function li(ok, t) { return '<li class="' + (ok ? 'yes' : 'no') + '">' + (ok ? '✅ ' : '⚠️ ') + t + '</li>'; }
+    if (!ce.bg) {
+      box.innerHTML = li(true, 'ใช้แบบของระบบ (ข้อความจากแท็บ "ตั้งค่า") — ถ้าจะใช้ภาพที่ออกแบบเอง ใส่ชื่อไฟล์ที่ "เกียรติบัตร: ไฟล์ภาพพื้นหลัง"');
+      return;
+    }
+    var html = li(!!ce.nb, ce.nb ? 'กรอบชื่อ ' + esc(ce.nb.join(', ')) + ' (ซ้าย, บน, กว้าง, สูง %)' : 'ยังไม่ได้ตั้งกรอบชื่อ — ใส่ "ซ้าย, บน, กว้าง, สูง" ที่ "เกียรติบัตร: ตำแหน่งชื่อบนภาพ (%)"');
+    box.innerHTML = li(true, 'ภาพ img/' + esc(ce.bg) + ' — กำลังตรวจ…') + html;
+    var im = new Image();
+    im.onload = function () {
+      var w = im.naturalWidth, h = im.naturalHeight, r = w / h;
+      var first = li(true, 'ภาพ img/' + esc(ce.bg) + ' ' + w + '×' + h + ' px');
+      if (w < 2000) first += li(false, 'ความละเอียดต่ำ พิมพ์ A4 แล้วอาจไม่คม — ภาพจริงควรกว้าง 2339 px ขึ้นไป (A4 แนวนอน 200 dpi)');
+      if (Math.abs(r - 1.4142) > 0.03) first += li(false, 'สัดส่วนภาพไม่ใช่ A4 แนวนอน (กว้าง:สูง ควรเป็น 1.414 ตอนนี้ ' + r.toFixed(3) + ') พิมพ์แล้วจะมีขอบขาว');
+      box.innerHTML = first + html;
+    };
+    im.onerror = function () { box.innerHTML = li(false, 'ไม่พบไฟล์ img/' + esc(ce.bg) + ' — ตรวจชื่อไฟล์ หรืออัปโหลดไฟล์ขึ้นเว็บก่อน') + html; };
+    im.src = 'img/' + ce.bg;
+  }
+
+  function certPreview(fresh) {
+    var seq = ++cpSeq;
+    $('cpWait').hidden = false;
+    $('cpErr').hidden = true;
+    loadCfg(fresh).then(function (c) {
+      if (seq !== cpSeq) return null;
+      certInfo(c.ce || {});
+      return OHCert.render(c, sample(), { guide: $('cpGuide').checked });
+    }).then(function (blob) {
+      if (!blob || seq !== cpSeq) return;
+      if (cpUrl) URL.revokeObjectURL(cpUrl);
+      cpUrl = URL.createObjectURL(blob);
+      $('cpImg').src = cpUrl;
+      $('cpImg').hidden = false;
+      $('cpWait').hidden = true;
+    }, function (e) {
+      if (seq !== cpSeq) return;
+      $('cpWait').hidden = true;
+      $('cpImg').hidden = true;
+      $('cpErr').textContent = 'วาดตัวอย่างไม่สำเร็จ: ' + ((e && e.message) || 'เชื่อมต่อไม่ได้');
+      $('cpErr').hidden = false;
+    });
+  }
+
+  $('cpForm').addEventListener('submit', function (ev) { ev.preventDefault(); certPreview(false); });
+  $('cpChips').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-cp]');
+    if (!b) return;
+    $('cpName').value = b.getAttribute('data-cp');
+    certPreview(false);
+  });
+  $('cpGuide').addEventListener('change', function () { certPreview(false); });
+  $('cpReload').onclick = function () { certPreview(true); };
+  // พิมพ์ทดลอง = วาดใหม่แบบไม่มีเส้นประ (หน้าตาเดียวกับที่ผู้ร่วมงานได้จริง)
+  $('cpPrint').onclick = function () {
+    var b = $('cpPrint');
+    b.disabled = true;
+    loadCfg(false).then(function (c) { return OHCert.render(c, sample(), {}); }).then(function (blob) {
+      b.disabled = false;
+      OHCert.print(URL.createObjectURL(blob));
+    }, function (e) {
+      b.disabled = false;
+      OH.toast((e && e.message) || 'พิมพ์ไม่สำเร็จ', 'bad', 4000);
+    });
+  };
 })();

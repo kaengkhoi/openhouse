@@ -1,7 +1,9 @@
 /* เกียรติบัตรออนไลน์ — วาดบน canvas ในเครื่องผู้ใช้ (A4 แนวนอน 2339×1654 px ≈ 200 dpi) แล้วส่งออกเป็น JPEG (ไฟล์ ~0.5 MB แทน PNG ~3 MB · เร็วกว่าบนมือถือรุ่นเก่า)
  * แบบของระบบ: กรอบน้ำเงิน-ทอง + ตราโรงเรียน + ข้อความจากแท็บ "ตั้งค่า" ในชีต
- * แบบออกแบบเอง: ใส่ชื่อไฟล์ภาพพื้นหลัง (อยู่ใน web/img) ระบบพิมพ์แค่ชื่อและโรงเรียนทับตามตำแหน่ง % ที่ตั้งไว้
- * OHCert.render(cfg, {p, f, l, sc, id}) → Promise<Blob JPEG>
+ * แบบออกแบบเอง: ใส่ชื่อไฟล์ภาพพื้นหลัง (อยู่ใน web/img) ระบบพิมพ์ชื่อลงกรอบชื่อ (ย่อให้พอดีกรอบเอง) + เลขที่เล็ก ๆ กลางขอบล่าง
+ *   กรอบชื่อ ce.nb = [ซ้าย, บน, กว้าง, สูง] เป็น % ของภาพ (ค่าเก่า ce.ny = ระยะจากขอบบนอย่างเดียว) · ce.sy = บรรทัดโรงเรียน (0 = ไม่พิมพ์)
+ *   โหลดภาพพื้นไม่ได้ = แจ้งให้ลองใหม่ (ไม่สลับไปใช้แบบของระบบ — เกียรติบัตรทุกใบต้องหน้าตาเดียวกัน)
+ * OHCert.render(cfg, {p, f, l, sc, id}, {guide}) → Promise<Blob JPEG> · guide = วาดเส้นประกรอบชื่อ (หน้าตัวอย่างในหลังบ้าน)
  * OHCert.show(blob, p) → ใส่รูปและปุ่ม บันทึกรูป / แชร์ / พิมพ์ ในหน้า (id: certImg certDl certShare certPrint) — หน้าพาสปอร์ตและหน้าค้นหาใช้ร่วมกัน */
 window.OHCert = (function () {
   'use strict';
@@ -42,13 +44,17 @@ window.OHCert = (function () {
     }).catch(function () { /* ใช้ฟอนต์สำรอง */ });
   }
 
-  function loadImg(src) {
+  /** โหลดภาพ (ลองซ้ำได้ เผื่อเน็ตในงานสะดุด) — ไม่สำเร็จคืน null */
+  function loadImg(src, tries) {
     return new Promise(function (res) {
       if (!src) { res(null); return; }
-      var im = new Image();
-      im.onload = function () { res(im); };
-      im.onerror = function () { res(null); };
-      im.src = src;
+      var left = tries || 1;
+      (function go() {
+        var im = new Image();
+        im.onload = function () { res(im); };
+        im.onerror = function () { if (--left > 0) setTimeout(go, 1500); else res(null); };
+        im.src = src;
+      })();
     });
   }
 
@@ -78,11 +84,6 @@ window.OHCert = (function () {
     ctx.fill();
   }
 
-  function nameText(ctx, name, y, maxW, size) {
-    var w = text(ctx, name, W / 2, y, { size: size || 150, weight: 700, family: SCRIPT, color: NAVY, maxW: maxW });
-    return w;
-  }
-
   /** วัดบรรทัด: ขนาดหลังย่อให้พอดีความกว้าง + ความสูงหมึกจริง (อย่างน้อยเท่าบรรทัดปกติ ให้ระยะสม่ำเสมอ) */
   function measureLine(ctx, it, fk, maxW) {
     var o = it.o, size = Math.round(o.size * fk);
@@ -102,14 +103,60 @@ window.OHCert = (function () {
     it.desc = it.inkDesc + (it.name ? 34 : 0);          // ชื่อ: เผื่อเส้นทองใต้ชื่อ
   }
 
+  function refText(id) { return 'เลขที่ ' + id.slice(0, 3) + '-' + id.slice(3, 6) + '-' + id.slice(6); }
+
   function refCode(ctx, id, h) {
     if (!id) return;
     ctx.save();
     ctx.textAlign = 'right';
     setFont(ctx, 400, 26, SANS);
     ctx.fillStyle = 'rgba(55,65,81,.75)';
-    ctx.fillText('เลขที่ ' + id.slice(0, 3) + '-' + id.slice(3, 6) + '-' + id.slice(6), W - 132, h - 128);
+    ctx.fillText(refText(id), W - 132, h - 128);
     ctx.restore();
+  }
+
+  /** เลขที่บนแบบออกแบบเอง: กึ่งกลางชิดขอบล่าง (ปกติเป็นขอบว่าง) มีขอบขาวบาง ๆ ให้อ่านออกบนพื้นทุกสี */
+  function refCodeTpl(ctx, id, h) {
+    if (!id) return;
+    var t = refText(id), y = h - Math.round(h * 0.0135);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    setFont(ctx, 400, 26, SANS);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = 'rgba(255,255,255,.8)';
+    ctx.strokeText(t, W / 2, y);
+    ctx.fillStyle = 'rgba(55,65,81,.85)';
+    ctx.fillText(t, W / 2, y);
+    ctx.restore();
+  }
+
+  /** กรอบชื่อเป็นพิกเซล — ce.nb [ซ้าย, บน, กว้าง, สูง] % · ไม่มี = ค่าเก่า: กึ่งกลางแนวนอน สูงจากขอบบน ce.ny % */
+  function nameBox(ce, h) {
+    var b = ce.nb;
+    if (b && b.length === 4) return { x: W * b[0] / 100, y: h * b[1] / 100, w: W * b[2] / 100, h: h * b[3] / 100 };
+    var cy = h * (ce.ny || 48) / 100;
+    return { x: W * 0.11, y: cy - 110, w: W * 0.78, h: 220 };
+  }
+
+  /** ชื่อกลางกรอบ: ย่อจนหมึกจริง (สระบน-ล่าง วรรณยุกต์ หางตัวอักษร) ไม่ล้นกรอบ แล้ววางหมึกให้อยู่กึ่งกลางแนวตั้ง */
+  function fitName(ctx, name, b) {
+    var maxW = b.w * 0.9, maxH = b.h * 0.93;
+    var size = Math.max(14, Math.round(b.h * 0.8)), a = 0, d = 0;
+    for (var i = 0; i < 5; i++) {
+      setFont(ctx, 700, size, SCRIPT);
+      var m = ctx.measureText(name);
+      a = m.actualBoundingBoxAscent; d = m.actualBoundingBoxDescent;
+      if (!(a >= 0) || !(d >= 0)) { a = size * 1.05; d = size * 0.35; }   // เบราว์เซอร์เก่าวัดหมึกไม่ได้ = ประมาณ
+      var k = Math.min(1, maxW / Math.max(1, m.width), maxH / Math.max(1, a + d));
+      if (k > 0.99) break;
+      size = Math.max(14, Math.floor(size * k));
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = NAVY;
+    ctx.fillText(name, b.x + b.w / 2, b.y + b.h / 2 + (a - d) / 2);
   }
 
   function drawDefault(ctx, ce, p, logo, sign) {
@@ -200,15 +247,28 @@ window.OHCert = (function () {
     refCode(ctx, p.id, H);
   }
 
-  function drawTemplate(ctx, ce, p, bg, h) {
+  function drawTemplate(ctx, ce, p, bg, h, opt) {
     var name = ((p.p || '') + (p.f || '') + ' ' + (p.l || '')).trim();
+    ctx.imageSmoothingEnabled = true;
+    try { ctx.imageSmoothingQuality = 'high'; } catch (x) { /* เบราว์เซอร์เก่า */ }
     ctx.drawImage(bg, 0, 0, W, h);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    nameText(ctx, name, h * (ce.ny || 48) / 100, W * 0.78, 140);
-    if (ce.sy && p.sc) text(ctx, p.sc, W / 2, h * ce.sy / 100, { size: 52, maxW: W * 0.7 });
-    ctx.textBaseline = 'alphabetic';
-    refCode(ctx, p.id, h);
+    var b = nameBox(ce, h);
+    if (opt && opt.guide) {
+      ctx.save();
+      ctx.setLineDash([18, 12]);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(220,38,38,.9)';
+      ctx.strokeRect(b.x, b.y, b.w, b.h);
+      ctx.restore();
+    }
+    if (name) fitName(ctx, name, b);
+    if (ce.sy && p.sc) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      text(ctx, p.sc, b.x + b.w / 2, h * ce.sy / 100, { size: 52, maxW: b.w * 0.9 });
+      ctx.textBaseline = 'alphabetic';
+    }
+    refCodeTpl(ctx, p.id, h);
   }
 
   function toBlob(cv) {
@@ -225,22 +285,24 @@ window.OHCert = (function () {
     });
   }
 
-  function render(cfg, p) {
+  function render(cfg, p, opt) {
     var ce = (cfg && cfg.ce) || {};
-    var sample = (p.p || '') + (p.f || '') + ' ' + (p.l || '') + (p.sc || '') + (ce.post || '') + (ce.org1 || '');
+    var tpl = !!ce.bg;
+    var sample = (p.p || '') + (p.f || '') + ' ' + (p.l || '') + (p.sc || '') + (tpl ? '' : (ce.post || '') + (ce.org1 || ''));
     return Promise.all([
       loadFonts(sample),
-      loadImg('img/logo.png'),
-      loadImg(ce.sign ? 'img/' + ce.sign : ''),
-      loadImg(ce.bg ? 'img/' + ce.bg : '')
+      tpl ? null : loadImg('img/logo.png'),
+      tpl ? null : loadImg(ce.sign ? 'img/' + ce.sign : ''),
+      tpl ? loadImg('img/' + ce.bg, 3) : null
     ]).then(function (r) {
       var logo = r[1], sign = r[2], bg = r[3];
+      if (tpl && !bg) throw new Error('โหลดภาพเกียรติบัตรไม่ได้ (img/' + ce.bg + ') — ตรวจอินเทอร์เน็ตแล้วลองใหม่');
       var cv = document.createElement('canvas');
       var h = bg ? Math.round(W * bg.naturalHeight / bg.naturalWidth) : H;
       cv.width = W;
       cv.height = h;
       var ctx = cv.getContext('2d');
-      if (bg) drawTemplate(ctx, ce, p, bg, h);
+      if (bg) drawTemplate(ctx, ce, p, bg, h, opt);
       else drawDefault(ctx, ce, p, logo, sign);
       return toBlob(cv);
     });
